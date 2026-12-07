@@ -1,0 +1,30 @@
+# 二进制工具与固件（体积大 / 版权归原作者）
+tools/
+gsi/
+logs/
+backup/
+
+firmware/*.bin
+firmware/*.elf
+firmware/*.img
+firmware/*.xml
+firmware/*.mbn
+!firmware/frp_ORIGINAL.bin
+!firmware/README.md
+
+*.rar
+*.7z
+*.zip
+*.xz
+*.img
+
+# 下载器临时目录
+_parts_*/
+_tmp_*/
+
+# 其它
+port_trace.txt
+Thumbs.db
+desktop.ini
+.DS_Store
+*.lnk
