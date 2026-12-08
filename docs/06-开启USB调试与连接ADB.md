@@ -286,7 +286,7 @@ Get-PnpDevice -PresentOnly |
 > 💡 刷完 GSI 重启后若 `adb devices` 变空，先看是不是落回 `PID_2008`。
 >
 > 💡 **刷 `boot` 分区（装 Magisk）不需要 `PID_D00D`** —— fastbootd（`PID_4EE0`）同样能刷，
-> 见 [`docs/11-安装Magisk.md`](11-安装Magisk.md) 第 4 节。
+> 见 [`docs/10-安装Magisk.md`](10-安装Magisk.md) 第 4 节。
 
 
 ---
@@ -308,7 +308,7 @@ Get-PnpDevice -PresentOnly |
 后果：`adb sideload Magisk-v31.1.apk` 直接失败（`device not found` / `unauthorized`），
 而 recovery 里又没有任何 UI 可以确认授权。
 
-> ✅ **结论：装 Magisk 用 [`docs/11-安装Magisk.md`](11-安装Magisk.md) 的 fastbootd 路线，
+> ✅ **结论：装 Magisk 用 [`docs/10-安装Magisk.md`](10-安装Magisk.md) 的 fastbootd 路线，
 > 不要指望 recovery sideload。**
 >
 > 📌 顺带一条排错提示：如果查 PnP 时「什么都没看到」，很可能只是**刚好错开了窗口期** ——
