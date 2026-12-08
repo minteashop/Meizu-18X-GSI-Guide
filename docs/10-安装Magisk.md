@@ -23,7 +23,7 @@
 
 - 已按 [`docs/03`](03-刷入GSI教程.md) 刷好 GSI 且能进桌面
 - **USB 数据线**（能传数据）、**Windows 10/11**、**管理员 PowerShell**
-- 手机已开启 **USB 调试**（见 [`docs/07`](07-开启USB调试与连接ADB.md)）
+- 手机已开启 **USB 调试**（见 [`docs/06`](06-开启USB调试与连接ADB.md)）
 - 磁盘剩余 **≥ 6 GB**（OTA 4.0 GB + 解包 4.0 GB + 镜像）
 - 已安装 Magisk 管理器 App（**Magisk App 本身不是补丁的一部分**，需单独装）
 
