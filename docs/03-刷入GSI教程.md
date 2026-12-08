@@ -148,7 +148,7 @@ adb reboot
 
 > ⚠️ **若 adb 连不上**：新系统里 USB 调试是默认关闭的，
 > 而且**开发者选项默认隐藏**。正确路径见
-> [`07-开启USB调试与连接ADB.md`](07-开启USB调试与连接ADB.md)。
+> [`06-开启USB调试与连接ADB.md`](06-开启USB调试与连接ADB.md)。
 >
 > ```
 > 设置 → 关于手机 → 版本号 连点 7 次 → 返回 → 系统 → 开发者选项 → USB调试
@@ -222,7 +222,7 @@ GSI 刷完后若需 ROOT。本机**无 TWRP 适配**、也**不存在 `vendor_bo
 所以只有一条路：**修补原厂 `boot.img` → `fastboot flash boot`**。
 
 > ✅ 本节流程已于 2026-12-08 在实机上完整跑通并验证（`magiskd` 常驻、`su` 生效）。
-> 完整分步实录见 [`docs/11-安装Magisk.md`](docs/11-安装Magisk.md)，
+> 完整分步实录见 [`docs/10-安装Magisk.md`](docs/10-安装Magisk.md)，
 > 一键脚本见 `scripts/10_install-magisk.cmd`。
 
 ### 9.1 先弄清三件事（否则一定踩坑）
