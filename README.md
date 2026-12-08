@@ -52,7 +52,7 @@
 > | `ro.keymaster.xxx.vbmeta_state` | `unlocked` | TEE 读真实 vbmeta |
 > | `ro.keymaster.xxx.verifiedbootstate` | `orange` | TEE 判定已解锁 |
 >
-> 详见 [`docs/07-PixelOS验收报告.md`](docs/07-PixelOS验收报告.md)。
+> 详见 [`docs/06-PixelOS验收报告.md`](docs/06-PixelOS验收报告.md)。
 
 ---
 
@@ -113,7 +113,7 @@
 
 > 所有脚本均为 **ASCII 文件名 + UTF-8 BOM**，双击 `.cmd` 即可运行，路径不含中文亦可正常工作。
 
-> 🔓 **想要 root？** 见 [`docs/10-安装Magisk.md`](docs/10-安装Magisk.md)：
+> 🔓 **想要 root？** 见 [`docs/09-安装Magisk.md`](docs/09-安装Magisk.md)：
 > 从官方 OTA 抽原厂 `boot.img` → 手机端打 Magisk 补丁 → `adb reboot fastboot` 进 fastbootd 刷入。
 > **无需 TWRP，也无需 bootloader fastboot 的驱动**（`PID_D00D` 在 Windows 上无可用 INF）。
 
@@ -161,12 +161,11 @@ Meizu-18X-GSI-Guide/
 │   ├── 03-刷入GSI教程.md            完整刷机步骤与命令
 │   ├── 04-踩坑记录.md               本次实战中所有真实踩到的坑
 │   ├── 05-排错手册.md               常见报错对照表
-│   ├── 06-发布到GitHub指南.md        发仓 / 打 Release / 推广策略
 │   ├── 06-开启USB调试与连接ADB.md     ⭐ PixelOS 正确开调试路径 + 3 条备选路线
-│   ├── 07-PixelOS验收报告.md          ⭐ 实机采集：系统/解锁/硬件/GMS 全量数据
-│   ├── 08-实机getprop快照.md           ⭐ 747 条属性原始存档（可逐条核验）
-│   ├── 09-安装谷歌相机.md              ⭐ GCam 在 GSI 上安装与调优
-│   └── 10-安装Magisk.md                ⭐ Magisk root（OTA 取 boot.img / fastbootd 刷入）
+│   ├── 06-PixelOS验收报告.md          ⭐ 实机采集：系统/解锁/硬件/GMS 全量数据
+│   ├── 07-实机getprop快照.md           ⭐ 747 条属性原始存档（可逐条核验）
+│   ├── 08-安装谷歌相机.md              ⭐ GCam 在 GSI 上安装与调优
+│   └── 09-安装Magisk.md                ⭐ Magisk root（OTA 取 boot.img / fastbootd 刷入）
 ├── scripts/
 │   ├── 00_install-toolchain.cmd/.ps1     安装 platform-tools / QPST / 驱动
 │   ├── 01_check-device.cmd/.ps1          设备体检
