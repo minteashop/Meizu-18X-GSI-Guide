@@ -263,6 +263,7 @@ fh_loader.exe --port=\\\.\COM6 --convertprogram2read --sendxml=system_read.xml `
 | Android · 纯 MTP | `2A45&PID_2008` | `WUDFWpdMtp` | ❌ | — |
 | Android · 纯 ADB | `2A45&PID_0C01` | `WINUSB` | ✅ 最稳 | — |
 | Android · MTP+ADB | `2A45&PID_0C02` | `MI_00=MTP` / `MI_01=ADB` | ✅ | — |
+| **原厂 recovery** | `18D1&PID_D001` | `Android Composite ADB Interface` | ⚠️ 可见但 `unauthorized` | — |
 | **fastbootd** | `18D1&PID_4EE0` | `WINUSB` | — | ✅ |
 | bootloader fastboot | `18D1&PID_D00D` | **无驱动** | — | ❌ |
 
@@ -278,6 +279,7 @@ Get-PnpDevice -PresentOnly |
 |---|---|
 | `PID_2008` + `WUDFWpdMtp` | **手机端 USB 调试没开**（与电脑驱动无关），去开发者选项打开 |
 | `PID_0C01` / `PID_0C02` + `ADB Interface` | 复合设备已就绪，剩下只是屏上授权弹窗 |
+| `PID_D001` + `Android Composite ADB Interface` | 手机在**原厂 recovery**；adb 会是 `unauthorized`（见文末） |
 | `PID_4EE0` + `WINUSB` | fastbootd 就绪，可以 `fastboot flash` |
 | `PID_D00D` + `[Error]` + ProblemCode 28 | bootloader fastboot 无驱动 —— **改用 `adb reboot fastboot` 进 fastbootd** |
 
@@ -285,3 +287,30 @@ Get-PnpDevice -PresentOnly |
 >
 > 💡 **刷 `boot` 分区（装 Magisk）不需要 `PID_D00D`** —— fastbootd（`PID_4EE0`）同样能刷，
 > 见 [`docs/11-安装Magisk.md`](11-安装Magisk.md) 第 4 节。
+
+
+---
+
+### ⚠️ 关于「用 recovery sideload 装 Magisk」
+
+原厂 recovery **确实会枚举 USB**，接口是 `18D1&PID_D001`（Windows 显示
+`Android Composite ADB Interface`），但 `adb` 状态是 **`unauthorized`** ——
+系统里已经授权过的那把 key 在 recovery 下不生效。
+
+实测（2026-12-08，USB 枚举日志）：
+
+```
+13:06:50  USB 枚举: USB\VID_18D1&PID_D001   [OK] "Android Composite ADB Interface"
+13:07:02  adb: 172QHFZG229VG  unauthorized
+13:07:22  USB 设备消失
+```
+
+后果：`adb sideload Magisk-v31.1.apk` 直接失败（`device not found` / `unauthorized`），
+而 recovery 里又没有任何 UI 可以确认授权。
+
+> ✅ **结论：装 Magisk 用 [`docs/11-安装Magisk.md`](11-安装Magisk.md) 的 fastbootd 路线，
+> 不要指望 recovery sideload。**
+>
+> 📌 顺带一条排错提示：如果查 PnP 时「什么都没看到」，很可能只是**刚好错开了窗口期** ——
+> 手机在模式切换（MTP ↔ 授权 ↔ recovery ↔ fastbootd）之间会短暂掉线。
+> 用 `scripts/01_check-device.ps1` 反复采样，比单次查询可靠。
