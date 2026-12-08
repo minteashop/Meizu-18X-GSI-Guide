@@ -142,8 +142,7 @@ Meizu-18X-GSI-Guide/
 │   ├── 02-BL解锁原理与实现.md        frp reverse-engineering write-up
 │   ├── 03-刷入GSI教程.md            flashing walkthrough
 │   ├── 04-踩坑记录.md               every real pitfall hit during the session
-│   ├── 05-排错手册.md               symptom → cause → fix tables
-│   └── 06-发布到GitHub指南.md        publishing checklist & release template
+│   └── 05-排错手册.md               symptom → cause → fix tables
 ├── scripts/
 │   ├── 00_install-toolchain.cmd/.ps1
 │   ├── 01_check-device.cmd/.ps1
