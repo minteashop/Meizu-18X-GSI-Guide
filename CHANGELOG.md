@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to this project are documented here.
-鏍煎紡鍙傝€?[Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)銆?
+格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 ## [1.0.4] - 2026-12-07
 
 ### Added
@@ -63,40 +63,95 @@ All notable changes to this project are documented here.
 
 - 文档中「开启 USB 调试」的路径描述遗漏了**先连点版本号 7 次解锁开发者选项**这一步
 - 补全 PixelOS 与原生 Pixel 的菜单位置差异（Android 12+ 在「系统」下，11 及以下在主页底部）
+
+## [1.1.0] - 2026-12-08
+
+### Added
+
+- `docs/11-安装Magisk.md` — Magisk 安装完整实录（OTA 取 boot.img / 手机端打补丁 / fastbootd 刷入 / su 授权）
+- `scripts/10_install-magisk.ps1` / `.cmd` — 一键安装 Magisk（纯 fastbootd 路线，含拉取校验与重试）
+- `docs/07-开启USB调试与连接ADB.md` — 新增「USB 接口速查」：各状态 PID / Windows 服务 / adb / fastboot 对照表
+- `docs/04-踩坑记录.md` — 新增 §15–§20（Magisk 阶段的真实坑）
+
+### Changed
+
+- `docs/03-刷入GSI教程.md` 第 9 节「Magisk ROOT」按实机结果全面重写
+
+### Fixed
+
+- `docs/03` §9：boot.img 来源由 needrom 9.2.3.1A 线刷包更正为 **Flyme 10.5.0.0A 官方 OTA** + `payload-dumper-go -p boot`
+- `docs/03` §9：补丁产物更正为 **`new-boot.img`** —— `magiskboot repack` 不覆盖原文件
+- `docs/03` §9：刷入更正为走 **fastbootd（`PID_4EE0`）**，绕开 bootloader fastboot（`PID_D00D`）无驱动问题
+- `CHANGELOG.md`：修正 [1.0.0] / [1.0.1] 历史条目的 GBK 乱码（原文件曾被按 GBK 解码后另存为 UTF-8）
+
+### Discovered
+
+- `magiskboot repack` 输出 `new-boot.img`，`boot.img` 保持原厂不变
+  （原厂 SHA1 `032245f3…` / 补丁 SHA1 `340b210c…`，两者必须不同）
+- `adb pull` 会因 USB 抖动**静默截断**（实测 26.1 MB / 应为 96.00 MB，退出码仍为 0），必须校验大小 + 双向 SHA1
+- 本机 initramfs 挂在 `/debug_ramdisk`，`su` 位于 `/debug_ramdisk/su`（→ `./magisk`），
+  **不在 shell 的 PATH 里**；`su: Permission denied` 多为 Magisk 策略未授权，先打开一次 Magisk App 即可
+- bootloader fastboot 的 `PID_D00D` 在 Windows 上无可用 INF：改注册表 HardwareID 会在
+  `pnputil /restart-device` 后被重新枚举覆盖，`UpdateDriverForPlugAndPlayDevices` 返回 False ——
+  **结论是刷 `boot` 根本不必用它，`adb reboot fastboot` 走 fastbootd 即可**
+- `adb reboot fastboot` 后立刻 `adb kill-server` 会让 daemon 卡死，需先等 15 秒
+
+### Verified
+
+- boot 分区刷入：`Sending 'boot_a' (98304 KB) OKAY [2.174s]` / `Writing 'boot_a' OKAY [0.353s]`
+- `magisk -v` → `31.1:MAGISK:R`；`magiskd` 常驻；`magisk on /debug_ramdisk` 挂载正常
+
 ## [1.0.1] - 2026-12-07
 
 ### Added
 
-- `docs/00-鍏ㄨ繃绋嬫€荤粨.md` 鈥?16 闃舵瀹屾暣瀹炲綍锛氭瘡姝ョ殑瀹為檯鍛戒护銆佸疄闄呰緭鍑恒€佸疄闄呰€楁椂
-- `docs/06-鍙戝竷鍒癎itHub鎸囧崡.md` 鈥?鍙戜粨娴佺▼銆佽嚜妫€娓呭崟銆丷elease 璇存槑妯℃澘銆佹帹骞挎笭閬?- `assets/README.md` 鈥?鎴浘娓呭崟涓庡懡鍚嶈鑼?- `scripts/07_backup-userdata.ps1` 鈥?澶囦唤 / 鎭㈠ /data
-- `scripts/08_restore-stock-flyme.ps1` 鈥?鍥為€€瀹樻柟 Flyme锛坒astboot 绾垮埛 / 9008 鍏ㄩ噺绾垮埛锛?
+- `docs/00-全过程总结.md` — 16 阶段完整实录：每步的实际命令、实际输出、实际耗时
+- `docs/06-发布到GitHub指南.md` — 发仓流程、自检清单、Release 说明模板、推广渠道
+- `assets/README.md` — 截图清单与命名规范
+- `scripts/07_backup-userdata.ps1` — 备份 / 恢复 /data
+- `scripts/08_restore-stock-flyme.ps1` — 回退官方 Flyme（fastboot 线刷 / 9008 全量线刷）
+
 ### Fixed
 
-- `lib/common.ps1`锛歚Get-AdbPath` / `Get-FastbootPath` 鍦?`Set-StrictMode` 涓嬪 null 鍙?`.Source` 浼氱‖宕?- `lib/common.ps1`锛氭柊澧?`Wait-Exit`锛堥潪浜や簰鐜鑷姩璺宠繃鏆傚仠锛岄伩鍏嶈嚜鍔ㄥ寲鎵ц鎸傛锛?- `lib/common.ps1`锛氭柊澧?`Get-Count`锛坄Set-StrictMode` 涓嬫爣閲?`.Count` 浼氭姏寮傚父锛?- `02_unlock-bl.ps1`锛歚Write-Info "fmt" -f ...` 鍙傛暟缁戝畾閿欒锛坄-f` 涓嶆槸 `Write-Info` 鐨勫弬鏁帮級
-- `06_make-frp-patch.ps1`锛氬樊寮傚瓧鑺傛暟缁熻鍦?StrictMode 涓嬪穿婧?- `01_check-device.ps1`锛歚$names.Count` / `$vendorBoot` 鍦ㄦ爣閲忓満鏅笅宕╂簝
-- `03_flash-gsi.ps1`锛歷bmeta 鏀逛负鍦?**fastbootd 鍐呯洿鍒?*锛屼笉鍐?`reboot-bootloader`
-  锛堥瓍鏃?bootloader 鏆撮湶鏃犻┍鍔ㄧ殑 `PID_D00D`锛屽洖閫€鍒?bootloader 浼氬鑷村悗缁懡浠ゅ叏閮ㄥけ璐ワ級
+- `lib/common.ps1`：`Get-AdbPath` / `Get-FastbootPath` 在 `Set-StrictMode` 下对 null 取 `.Source` 会硬崩
+- `lib/common.ps1`：新增 `Wait-Exit`（非交互环境自动跳过暂停，避免自动化执行挂死）
+- `lib/common.ps1`：新增 `Get-Count`（`Set-StrictMode` 下标量取 `.Count` 会抛异常）
+- `02_unlock-bl.ps1`：`Write-Info "fmt" -f ...` 参数绑定错误（`-f` 不是 `Write-Info` 的参数）
+- `06_make-frp-patch.ps1`：差异字节数统计在 `Set-StrictMode` 下崩溃
+- `01_check-device.ps1`：`$names.Count` / `$vendorBoot` 在标量场景下崩溃
+- `03_flash-gsi.ps1`：vbmeta 改为在 **fastbootd 内直刷**，不再 `reboot-bootloader`
+  （魅族 bootloader 暴露无驱动的 `PID_D00D`，回退到 bootloader 会导致后续命令全部失败）
 
 ## [1.0.0] - 2026-12-07
 
-棣栦釜鍏紑鐗堟湰銆傚熀浜庡榄呮棌 18X (M2172) 鐨勫疄鏈洪€嗗悜锛屽畬鏁存墦閫氬厤璐硅В閿佷笌 GSI 鍒锋満娴佺▼銆?
+首个公开版本。基于对魅族 18X (M2172) 的实机逆向，完整打通免费解锁与 GSI 刷机流程。
+
 ### Added
 
-- `scripts/00_install-toolchain.ps1` 鈥?涓€閿畨瑁?platform-tools / QPST 2.7.474 / 9008 椹卞姩 / Google fastboot 椹卞姩
-- `scripts/01_check-device.ps1` 鈥?璁惧浣撴锛氬睘鎬с€佸垎鍖鸿〃銆佸閲忋€佸埛鏈哄墠缃潯浠跺垽瀹?- `scripts/02_unlock-bl.ps1` 鈥?瀹屾暣瑙ｉ攣閾捐矾锛?008 鈫?dump frp 鈫?鎵撹ˉ涓?鈫?鍐欏洖 鈫?瑙ｉ攣锛?- `scripts/03_flash-gsi.ps1` 鈥?绾?fastboot/fastbootd 鍒峰叆 GSI锛堣吘绌洪棿 鈫?鍐欏叆 鈫?鎿︽暟鎹?鈫?鍏?AVB 鈫?閲嶅惎锛?- `scripts/04_install-fastboot-driver.ps1` 鈥?fastboot USB 椹卞姩瀹夎涓庝慨澶?- `scripts/05_download-gsi.ps1` 鈥?澶氱嚎绋嬪垎娈典笅杞藉櫒锛堢獊鐮?GitHub Release 闄愰€燂級
-- `scripts/06_make-frp-patch.ps1` 鈥?鐙珛鐢熸垚 frp 瑙ｉ攣琛ヤ竵锛堝惈鎽樿鑷唇鎬ч獙璇侊級
-- `scripts/lib/common.ps1` 鈥?鍏叡鍑芥暟搴?- `docs/01-璁惧瑙勬牸涓庡疄娴嬫暟鎹?md` 鈥?瀹屾暣 getprop / 鍒嗗尯琛?/ GPT / USB 鎺ュ彛鏁版嵁
-- `docs/02-BL瑙ｉ攣鍘熺悊涓庡疄鐜?md` 鈥?frp 缁撴瀯鐮磋В杩囩▼涓庡彲澶嶇幇绠楁硶
-- `docs/03-鍒峰叆GSI鏁欑▼.md` 鈥?鍒锋満娴佺▼銆侀暅鍍忛€夊瀷銆佽嚜妫€涓庡洖閫€
-- `docs/04-韪╁潙璁板綍.md` 鈥?瀹炴垬涓亣鍒扮殑 14 绫荤湡瀹為棶棰樺強瑙ｆ硶
-- `docs/05-鎺掗敊鎵嬪唽.md` 鈥?鐥囩姸 鈫?鍘熷洜 鈫?瑙ｅ喅 瀵圭収琛?- `tools/README.md` / `firmware/README.md` 鈥?绗笁鏂硅祫婧愪笅杞芥寚寮曚笌鏍￠獙鍊?
+- `scripts/00_install-toolchain.ps1` — 一键安装 platform-tools / QPST 2.7.474 / 9008 驱动 / Google fastboot 驱动
+- `scripts/01_check-device.ps1` — 设备体检：属性、分区表、容量、刷机前置条件判定
+- `scripts/02_unlock-bl.ps1` — 完整解锁链路：9008 → dump frp → 打补丁 → 写回 → 解锁
+- `scripts/03_flash-gsi.ps1` — 纯 fastboot / fastbootd 刷入 GSI（腾空间 → 写入 → 擦数据 → 关 AVB → 重启）
+- `scripts/04_install-fastboot-driver.ps1` — fastboot USB 驱动安装与修复
+- `scripts/05_download-gsi.ps1` — 多线程分段下载器（突破 GitHub Release 限速）
+- `scripts/06_make-frp-patch.ps1` — 独立生成 frp 解锁补丁（含摘要自洽性验证）
+- `scripts/lib/common.ps1` — 公共函数库
+- `docs/01-设备规格与实测数据.md` — 完整 getprop / 分区表 / GPT / USB 接口数据
+- `docs/02-BL解锁原理与实现.md` — frp 结构破解过程与可复现算法
+- `docs/03-刷入GSI教程.md` — 刷机流程、镜像选型、自检与回退
+- `docs/04-踩坑记录.md` — 实战中遇到的 14 类真实问题及解法
+- `docs/05-排错手册.md` — 症状 → 原因 → 解决 对照表
+- `tools/README.md` / `firmware/README.md` — 第三方资源下载指引与校验值
+
 ### Key findings
 
-- 榄呮棌 18X 鐨?`frp` 鍒嗗尯缁撴瀯涓猴細`[0x00..0x1F] = SHA256(鏁村垎鍖? 鎽樿瀛楁缃?)`锛宍[0x7FFFF] = 瑙ｉ攣鏍囧織`
-- 鍙渶鎶婃湯瀛楄妭缃?`0x01` 骞堕噸绠楁憳瑕侊紝bootloader 鍗虫斁琛岃В閿侊紙`get_unlock_ability` 0 鈫?1锛?- 鐜版湁绀惧尯鏁欑▼锛堝惈 sukanka wiki銆丷OM涔愬洯/鍩哄湴锛夊潎鏈敹褰?18X锛屾晠鏅亶璁や负璇ユ満鍨嬨€屾棤瑙ｃ€?- 鍒?GSI 鏃犻渶 TWRP锛欰OSP 瀹樻柟娴佺▼鏈韩鍗崇函 fastboot
-- 鏈満 `/system` 浠?3.17 GB锛岄渶鍏?`delete-logical-partition product_a` / `system_ext_a` 鑵惧嚭绌洪棿
+- 魅族 18X 的 `frp` 分区结构为：`[0x00..0x1F] = SHA256(整分区, 摘要字段置零)`，`[0x7FFFF] = 解锁标志`
+- 只需把末字节置 `0x01` 并重算摘要，bootloader 即放行解锁（`get_unlock_ability` 0 → 1）
+- 现有社区教程（含 sukanka wiki、ROM 乐园 / 基地）均未收录 18X，故普遍认为该机型「无解」
+- 刷 GSI 无需 TWRP：AOSP 官方流程本身即纯 fastboot
+- 本机 `/system` 仅 3.17 GB，需先 `delete-logical-partition product_a` / `system_ext_a` 腾出空间
 
 ### Verified
 
-- Flyme 10.5.0.0A (Android 13) 鈫?PixelOS 16.2 (Android 16) 瀹炴満鍒峰啓鎴愬姛
-- 瑙ｉ攣鍚?4 涓爣蹇椾綅鍏ㄩ儴缈昏浆锛坄flash.locked` / `oem_unlock_allowed` / `bl_unlock` / `meizu.bl_unlock`锛
+- Flyme 10.5.0.0A (Android 13) → PixelOS 16.2 (Android 16) 实机刷写成功
+- 解锁后 4 个标志位全部翻转（`flash.locked` / `oem_unlock_allowed` / `bl_unlock` / `meizu.bl_unlock`）
