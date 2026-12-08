@@ -104,11 +104,18 @@
 # 5) 出问题看排错手册
 .\docs\05-排错手册.md
 
-# 6) 想回退官方 Flyme
+# 6) （可选）装 Magisk 拿 root —— 纯 fastbootd，无需 TWRP、无需 bootloader 驱动
+.\scripts\10_install-magisk.cmd
+
+# 7) 想回退官方 Flyme
 .\scripts\08_restore-stock-flyme.cmd
 ```
 
 > 所有脚本均为 **ASCII 文件名 + UTF-8 BOM**，双击 `.cmd` 即可运行，路径不含中文亦可正常工作。
+
+> 🔓 **想要 root？** 见 [`docs/11-安装Magisk.md`](docs/11-安装Magisk.md)：
+> 从官方 OTA 抽原厂 `boot.img` → 手机端打 Magisk 补丁 → `adb reboot fastboot` 进 fastbootd 刷入。
+> **无需 TWRP，也无需 bootloader fastboot 的驱动**（`PID_D00D` 在 Windows 上无可用 INF）。
 
 > 📱 **刷完进不去 adb？** 看 [`docs/07-开启USB调试与连接ADB.md`](docs/07-开启USB调试与连接ADB.md)。
 > 关键点：**开发者选项默认隐藏**，必须先在「关于手机」里连点 **版本号 7 次** 才会出现。
@@ -158,7 +165,8 @@ Meizu-18X-GSI-Guide/
 │   ├── 07-开启USB调试与连接ADB.md     ⭐ PixelOS 正确开调试路径 + 3 条备选路线
 │   ├── 08-PixelOS验收报告.md          ⭐ 实机采集：系统/解锁/硬件/GMS 全量数据
 │   ├── 09-实机getprop快照.md           ⭐ 747 条属性原始存档（可逐条核验）
-│   └── 10-安装谷歌相机.md              ⭐ GCam 在 GSI 上安装与调优
+│   ├── 10-安装谷歌相机.md              ⭐ GCam 在 GSI 上安装与调优
+│   └── 11-安装Magisk.md                ⭐ Magisk root（OTA 取 boot.img / fastbootd 刷入）
 ├── scripts/
 │   ├── 00_install-toolchain.cmd/.ps1     安装 platform-tools / QPST / 驱动
 │   ├── 01_check-device.cmd/.ps1          设备体检
@@ -170,6 +178,7 @@ Meizu-18X-GSI-Guide/
 │   ├── 07_backup-userdata.ps1            备份 /data
 │   ├── 08_restore-stock-flyme.ps1        回退官方 Flyme（两种方式）
 │   ├── 09_install-gcam.ps1               安装 Google Camera 移植版
+│   ├── 10_install-magisk.cmd/.ps1        ⭐ 安装 Magisk（纯 fastbootd 路线）
 │   └── lib/common.ps1                   公共函数库
 ├── tools/README.md                 第三方工具下载地址与校验值
 ├── firmware/README.md              原厂固件获取方式与校验值
@@ -188,6 +197,9 @@ Meizu-18X-GSI-Guide/
 | Google USB 驱动 | https://dl.google.com/android/repository/latest_usb_driver_windows.zip | fastboot 接口驱动 |
 | **18X 原厂固件**（含 programmer） | https://www.needrom.com/download/meizu-18x-m2172-2/ | 提供 `prog_firehose_ddr.elf` |
 | **GSI 镜像** | https://github.com/Doze-off/PixelOS_GSI_treble/releases | PixelOS 16.2 |
+| **18X 官方 OTA** | https://www.flyme.com/firmwarelist-190.html | 提供 `payload.bin` → 抽原厂 `boot.img`（Magisk 用） |
+| **payload-dumper-go** | https://github.com/ssut/payload-dumper-go/releases | 从 `payload.bin` 抽取单个分区 |
+| **Magisk** | https://github.com/topjohnwu/Magisk/releases | 提供 `magiskboot` 与 `boot_patch.sh` |
 
 详见 [`tools/README.md`](tools/README.md) 与 [`firmware/README.md`](firmware/README.md)。
 
