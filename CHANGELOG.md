@@ -6,7 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
-- `docs/09-安装谷歌相机.md` — GCam 在 GSI 上的安装、兼容性实测、Lib Patcher 调优与排错
+- `docs/08-安装谷歌相机.md` — GCam 在 GSI 上的安装、兼容性实测、Lib Patcher 调优与排错
 - `scripts/09_install-gcam.ps1` / `.cmd` — 一键检测相机 HAL 能力 + 下载 + 安装 + 启动验证
   支持 `-Variant MGC/ENG/snap/meitu/aweme` 五种包名、`-Uninstall` 卸载
 
@@ -29,9 +29,9 @@ All notable changes to this project are documented here.
 
 ### Added
 
-- `docs/07-PixelOS验收报告.md` — 刷机完成后实机采集的完整验收数据
+- `docs/06-PixelOS验收报告.md` — 刷机完成后实机采集的完整验收数据
   （系统身份 / Treble / 解锁判据 / 相机 / 指纹 / 显示 / 存储 / 电池 / GMS / 分区节点映射）
-- `docs/08-实机getprop快照.md` — 747 条 getprop 原始存档，可被第三方逐条核验
+- `docs/07-实机getprop快照.md` — 747 条 getprop 原始存档，可被第三方逐条核验
 - `scripts/01_check-device.ps1`：`4/5` 与 `5/5` 改为用 **TEE/Keymaster** 判据判断解锁状态
 
 ### Fixed
@@ -39,6 +39,11 @@ All notable changes to this project are documented here.
 - `lib/common.ps1`：`Get-Count` 对 `$null` 返回 1 而非 0（导致 `vendor_boot` 误报"存在"）
 - `scripts/01_check-device.ps1`：分区表解析丢失分区名（`ls -l` 输出字段数假设错误）
 - `scripts/01_check-device.ps1`：`df` 输出被 `/system` 符号链接污染
+
+### Removed
+
+- `docs/06-发布到GitHub指南.md` —— 属于仓库自身的发仓流程 / Release 模板 / 推广渠道，
+  是内部操作手册，不适合随项目公开
 
 ### Discovered
 
@@ -68,7 +73,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
-- `docs/10-安装Magisk.md` — Magisk 安装完整实录（OTA 取 boot.img / 手机端打补丁 / fastbootd 刷入 / su 授权）
+- `docs/09-安装Magisk.md` — Magisk 安装完整实录（OTA 取 boot.img / 手机端打补丁 / fastbootd 刷入 / su 授权）
 - `scripts/10_install-magisk.ps1` / `.cmd` — 一键安装 Magisk（纯 fastbootd 路线，含拉取校验与重试）
 - `docs/06-开启USB调试与连接ADB.md` — 新增「USB 接口速查」：各状态 PID / Windows 服务 / adb / fastboot 对照表
 - `docs/04-踩坑记录.md` — 新增 §15–§20（Magisk 阶段的真实坑）
@@ -106,7 +111,6 @@ All notable changes to this project are documented here.
 ### Added
 
 - `docs/00-全过程总结.md` — 16 阶段完整实录：每步的实际命令、实际输出、实际耗时
-- `docs/06-发布到GitHub指南.md` — 发仓流程、自检清单、Release 说明模板、推广渠道
 - `assets/README.md` — 截图清单与命名规范
 - `scripts/07_backup-userdata.ps1` — 备份 / 恢复 /data
 - `scripts/08_restore-stock-flyme.ps1` — 回退官方 Flyme（fastboot 线刷 / 9008 全量线刷）
