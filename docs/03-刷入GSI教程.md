@@ -217,18 +217,133 @@ fastboot reboot
 
 ## 9. Magisk ROOT（可选）
 
-GSI 刷完后若需 ROOT：
+GSI 刷完后若需 ROOT。本机**无 TWRP 适配**、也**不存在 `vendor_boot` 分区**
+（单 ramdisk 架构，厂商 `boot.img` 直接带起 GSI），
+所以只有一条路：**修补原厂 `boot.img` → `fastboot flash boot`**。
+
+> ✅ 本节流程已于 2026-12-08 在实机上完整跑通并验证（`magiskd` 常驻、`su` 生效）。
+> 完整分步实录见 [`docs/11-安装Magisk.md`](docs/11-安装Magisk.md)，
+> 一键脚本见 `scripts/10_install-magisk.cmd`。
+
+### 9.1 先弄清三件事（否则一定踩坑）
+
+| # | 坑 | 说明 |
+|---|---|---|
+| 1 | **`boot.img` 来源不是 needrom 线刷包** | 本机现役 boot 编译于 **2024-03-26**，对应 **Flyme 10.5.0.0A**（2024-03-29 发布）。needrom 上的 9.2.3.1A 线刷包是**另一个版本**，取错会版本不匹配 |
+| 2 | **`magiskboot repack` 不覆盖原文件** | 输出到 **`new-boot.img`**。脚本里是 `magiskboot repack "$BOOTIMAGE"`，但产物落在 `new-boot.img` —— **拉错文件等于没打补丁** |
+| 3 | **bootloader fastboot 没有驱动** | 魅族 bootloader 暴露 `PID_D00D`，Google 现行 `android_winusb.inf` **不含 `D00D`**（只有 `4EE0`）。**改用 fastbootd**，零驱动且同样能刷 `boot` 物理分区 |
+
+### 9.2 取原厂 boot.img（OTA → payload-dumper-go）
+
+GSI 镜像**不含 boot 分区**（只是 system/product/system_ext 的合并 ext4），
+必须自己从原厂固件取。
 
 ```powershell
-# 1) 从原厂固件取出 boot.img
-#    firmware/.../boot.img  (96 MB)
-# 2) 手机安装 Magisk App -> "修补并修补" -> 选择 boot.img -> 得出 magisk_patched.img
-# 3) 刷入
-fastboot flash boot magisk_patched.img
+# ① 官方 OTA 直链（必须带 Referer，否则 403）
+$ua  = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36"
+$ref = "https://www.flyme.com/firmwarelist-190.html"
+$url = (curl.exe -sIL -A $ua "https://www.flyme.com/zh/download?key=5TG6gkig" |
+        Select-String "^location:" | Select-Object -Last 1) -replace "location:\s*",""
+curl.exe -L -C - --retry 8 -A $ua -e $ref -o update.zip $url
+
+# ② 解 payload.bin
+7z x -y -o.\payload update.zip payload.bin payload_properties.txt
+
+# ③ 只抽 boot（96 MB），不要全量解
+payload-dumper-go.exe -o . -p boot .\payload\payload.bin
+```
+
+> `payload-dumper-go` 加 `-l` 可先看分区表，确认存在 `boot (101 MB)`。
+> 下载：<https://github.com/ssut/payload-dumper-go/releases>
+
+### 9.3 在手机上打 Magisk 补丁（不要在 Windows 上做）
+
+Magisk APK 自带 **arm64 `magiskboot`** 与 **`assets/boot_patch.sh`**，
+直接在手机上跑即可 —— 不需要 root，也不需要 Windows 版 magiskboot
+（APK 里的 `lib/*.so` 是 Android ELF，Windows 执行会报「不是有效的应用程序」）。
+
+```powershell
+# ① 从 Magisk APK 里取出工具
+#    lib/arm64-v8a/libmagiskboot.so  -> magiskboot
+#    lib/arm64-v8a/libmagiskinit.so  -> magiskinit
+#    lib/arm64-v8a/libmagisk.so      -> magisk
+#    lib/arm64-v8a/libinit-ld.so     -> init-ld
+#    assets/boot_patch.sh + assets/util_functions.sh
+
+# ② 推上手机并执行
+adb shell mkdir -p /data/local/tmp/magiskpatch
+adb push .\patch\. /data/local/tmp/magiskpatch/
+adb push .\boot.img /data/local/tmp/magiskpatch/boot.img
+adb shell "cd /data/local/tmp/magiskpatch && chmod 755 * && ./boot_patch.sh boot.img"
+
+# ③ 产物是 new-boot.img（不是 boot.img！）
+adb pull /data/local/tmp/magiskpatch/new-boot.img .\magisk_patched.img
+```
+
+**必须做的校验**（USB 抖动会让 `adb pull` 静默截断）：
+
+```powershell
+(Get-Item .\magisk_patched.img).Length    # 必须 == 100663296
+(Get-FileHash .\magisk_patched.img -Algorithm SHA1).Hash
+adb shell "cd /data/local/tmp/magiskpatch && sha1sum new-boot.img"   # 两者必须一致
+```
+
+> 实测：原厂 `boot.img` SHA1 = `032245f3…`，补丁后 `new-boot.img` SHA1 = `340b210c…`。
+> **两者必须不同** —— 相同就说明你拉错了文件。
+
+### 9.4 用 fastbootd 刷入（关键：别用 bootloader fastboot）
+
+```powershell
+adb reboot fastboot          # 进 fastbootd，接口 PID_4EE0，驱动已在
+adb kill-server              # fastbootd 与 adb server 抢同一接口，必须先放掉
+fastboot devices             # 期望看到 <serial>  fastboot
+fastboot getvar product      # 期望 product: meizu18X
+fastboot flash boot .\magisk_patched.img
+#  实测：Sending 'boot_a' (98304 KB)  OKAY [  2.174s]
+#        Writing 'boot_a'             OKAY [  0.353s]
 fastboot reboot
 ```
 
-> Android 13 机型若提示需修补 ramdisk，请使用 Magisk App 的
-> 「修补 Boot Image」功能（会自动处理 ramdisk）。
+> **为什么不用 bootloader fastboot？**
+> 魅族 bootloader 暴露 `USB\VID_18D1&PID_D00D`，而 Google 现行 `android_winusb.inf`
+> 只覆盖 `4EE0` / `4EE7` / `0D02`，**不含 `D00D`** → 设备管理器显示「无驱动」，
+> `fastboot devices` 永远为空。手动指派 WinUSB 能解决，但**没必要**：
+> `adb reboot fastboot` 直达 fastbootd，驱动零配置，而且 fastbootd 一样能刷
+> `boot` 这个物理分区。
 
-> ⚠️ `vendor_boot` 分区不存在于本机，故只需修补 `boot.img`。
+### 9.5 验证与授权
+
+```powershell
+adb shell "magisk -v"                      # 期望 31.1:MAGISK:R
+adb shell "ps -A -o NAME | grep magisk"     # 期望有 magiskd
+adb shell "mount | grep magisk"             # 期望 magisk on /debug_ramdisk
+```
+
+**`su` 报 `Permission denied`？这不是失败，是还没授权。**
+
+本机 initramds 挂在 `/debug_ramdisk`（不是根目录），所以 `su` 在
+`/debug_ramdisk/su`（符号链接 → `./magisk`），**不在 shell 的 PATH 里**，
+`/system/bin/su` 也不存在。
+
+处理办法：
+
+1. **先在手机上打开一次 Magisk 管理器 App**（策略库为空时默认拒绝 shell）
+2. 若弹出授权请求 → 允许
+3. 之后 `adb shell su -c id` 即返回 `uid=0`
+
+```powershell
+# 也可显式调用，不依赖 PATH
+adb shell "/debug_ramdisk/su -c id"
+```
+
+> ⚠️ `boot_patch.sh` 流程**不会安装管理器 App**（App 不是补丁的一部分），
+> 需要单独 `adb install Magisk-v31.1.apk`。
+
+### 9.6 拿到 root 之后的几处收益
+
+| 用途 | 说明 |
+|---|---|
+| 修 `ro.build.fingerprint` | 刷完 GSI 后指纹仍是原厂 Android 13 的（`meizu/meizu_18X_CN/meizu18X:13/TKQ1.221114.001`），与实际 SDK 36 不符 → **Play Integrity 设备认证失败**，银行/支付类 App 会拒绝运行。用 `resetprop` 或 LSPosed 修正 |
+| 补 NFC | 原厂 vendor 里**只有 32 位的 `libsn100u_fw.so`**，没有 64 位 NFC HAL 与协议栈 → `dumpsys nfc` 报 `Can't find service: nfc`，NFC 不可用。可从原厂 Flyme 包提取后用 Magisk 模块 bind-mount 进 `/vendor` |
+| 装 LSPosed | 框架类模块 |
+| 真正的模块盘点 | 有 root 后才能读 `/data/adb/modules` —— 在此之前无法确认机器上是否残留过 Magisk 模块 |
