@@ -250,3 +250,38 @@ fh_loader.exe --port=\\\.\COM6 --convertprogram2read --sendxml=system_read.xml `
 
 【连不上】adb kill-server → 换 USB 2.0 口 → 换数据线 → 确认非「仅充电」模式
 ```
+
+---
+
+## USB 接口速查（本机实测）
+
+魅族 18X 在不同状态下会暴露**不同的 USB PID**，这直接决定 `adb` / `fastboot` 能不能看到设备。
+排查「连不上」时先对照这张表：
+
+| 状态 | USB ID | Windows 服务 | adb | fastboot |
+|---|---|---|---|---|
+| Android · 纯 MTP | `2A45&PID_2008` | `WUDFWpdMtp` | ❌ | — |
+| Android · 纯 ADB | `2A45&PID_0C01` | `WINUSB` | ✅ 最稳 | — |
+| Android · MTP+ADB | `2A45&PID_0C02` | `MI_00=MTP` / `MI_01=ADB` | ✅ | — |
+| **fastbootd** | `18D1&PID_4EE0` | `WINUSB` | — | ✅ |
+| bootloader fastboot | `18D1&PID_D00D` | **无驱动** | — | ❌ |
+
+### 一分钟定位
+
+```powershell
+Get-PnpDevice -PresentOnly |
+  Where-Object { $_.InstanceId -match 'VID_2A45|VID_18D1' } |
+  Select-Object Status, Class, FriendlyName, InstanceId | Format-Table -AutoSize -Wrap
+```
+
+| 看到什么 | 结论 |
+|---|---|
+| `PID_2008` + `WUDFWpdMtp` | **手机端 USB 调试没开**（与电脑驱动无关），去开发者选项打开 |
+| `PID_0C01` / `PID_0C02` + `ADB Interface` | 复合设备已就绪，剩下只是屏上授权弹窗 |
+| `PID_4EE0` + `WINUSB` | fastbootd 就绪，可以 `fastboot flash` |
+| `PID_D00D` + `[Error]` + ProblemCode 28 | bootloader fastboot 无驱动 —— **改用 `adb reboot fastboot` 进 fastbootd** |
+
+> 💡 刷完 GSI 重启后若 `adb devices` 变空，先看是不是落回 `PID_2008`。
+>
+> 💡 **刷 `boot` 分区（装 Magisk）不需要 `PID_D00D`** —— fastbootd（`PID_4EE0`）同样能刷，
+> 见 [`docs/11-安装Magisk.md`](11-安装Magisk.md) 第 4 节。
