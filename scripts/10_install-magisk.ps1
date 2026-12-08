@@ -2,7 +2,7 @@
 # 安装 Magisk (root) —— 纯 fastbootd 路线，无需 TWRP
 #
 # 流程：
-#   1) 校验原厂 boot.img（从官方 OTA 抽取，见 docs/11-安装Magisk.md）
+#   1) 校验原厂 boot.img（从官方 OTA 抽取，见 docs/10-安装Magisk.md）
 #   2) 推送 Magisk 工具到手机，在手机端跑 boot_patch.sh 打补丁
 #   3) 拉回 new-boot.img（大小 + SHA1 双向校验，失败自动重试）
 #   4) 进 fastbootd，fastboot flash boot
@@ -44,7 +44,7 @@ if (-not $BootImg) {
 }
 if (-not $BootImg -or -not (Test-Path $BootImg)) {
     Write-Err "未找到原厂 boot.img"
-    Write-Info "获取方式见 docs/11-安装Magisk.md 第 2 节："
+    Write-Info "获取方式见 docs/10-安装Magisk.md 第 2 节："
     Write-Info "  官方 OTA (Flyme 10.5.0.0A) -> payload.bin -> payload-dumper-go -o . -p boot"
     Write-Info "  下载后把 boot.img 放到 $script:FirmwareDir"
     Wait-Exit; exit 1
@@ -58,7 +58,7 @@ Write-Info ("SHA256   : {0}" -f (Get-FileSha256 $BootImg))
 $ser = Get-AndroidDeviceSerial
 if (-not $ser) {
     Write-Err "未检测到 adb 设备"
-    Write-Info "手机需已开启 USB 调试并完成授权 —— 见 docs/07-开启USB调试与连接ADB.md"
+    Write-Info "手机需已开启 USB 调试并完成授权 —— 见 docs/06-开启USB调试与连接ADB.md"
     Wait-Exit; exit 2
 }
 Write-Ok "设备: $ser"
@@ -226,6 +226,6 @@ if ($ser2) {
 }
 
 Write-Banner "完成"
-Write-Host "  后续：装 LSPosed / 修 fingerprint / 补 NFC —— 见 docs/11-安装Magisk.md 第 7 节" -ForegroundColor Green
+Write-Host "  后续：装 LSPosed / 修 fingerprint / 补 NFC —— 见 docs/10-安装Magisk.md 第 7 节" -ForegroundColor Green
 Write-Host ""
 Wait-Exit
