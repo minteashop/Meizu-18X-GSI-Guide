@@ -142,7 +142,12 @@ Meizu-18X-GSI-Guide/
 │   ├── 02-BL解锁原理与实现.md        frp reverse-engineering write-up
 │   ├── 03-刷入GSI教程.md            flashing walkthrough
 │   ├── 04-踩坑记录.md               every real pitfall hit during the session
-│   └── 05-排错手册.md               symptom → cause → fix tables
+│   ├── 05-排错手册.md               symptom → cause → fix tables
+│   ├── 06-开启USB调试与连接ADB.md    USB debugging path + 3 fallbacks + PID cheatsheet
+│   ├── 07-PixelOS验收报告.md         on-device acceptance data (system / unlock / hardware / GMS)
+│   ├── 08-实机getprop快照.md         raw dump of 747 system properties
+│   ├── 09-安装谷歌相机.md            GCam on GSI: compatibility & tuning
+│   └── 10-安装Magisk.md              Magisk root via OTA boot.img + fastbootd
 ├── scripts/
 │   ├── 00_install-toolchain.cmd/.ps1
 │   ├── 01_check-device.cmd/.ps1
