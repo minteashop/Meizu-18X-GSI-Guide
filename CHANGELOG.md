@@ -40,6 +40,11 @@ All notable changes to this project are documented here.
 - `scripts/01_check-device.ps1`：分区表解析丢失分区名（`ls -l` 输出字段数假设错误）
 - `scripts/01_check-device.ps1`：`df` 输出被 `/system` 符号链接污染
 
+### Removed
+
+- `docs/06-发布到GitHub指南.md` —— 属于仓库自身的发仓流程 / Release 模板 / 推广渠道，
+  是内部操作手册，不适合随项目公开
+
 ### Discovered
 
 - **刷入 GSI 后 `ro.boot.flash.locked` 会变回 `1`、`ro.boot.verifiedbootstate` 会变回 `green`**，
@@ -106,7 +111,6 @@ All notable changes to this project are documented here.
 ### Added
 
 - `docs/00-全过程总结.md` — 16 阶段完整实录：每步的实际命令、实际输出、实际耗时
-- `docs/06-发布到GitHub指南.md` — 发仓流程、自检清单、Release 说明模板、推广渠道
 - `assets/README.md` — 截图清单与命名规范
 - `scripts/07_backup-userdata.ps1` — 备份 / 恢复 /data
 - `scripts/08_restore-stock-flyme.ps1` — 回退官方 Flyme（fastboot 线刷 / 9008 全量线刷）
