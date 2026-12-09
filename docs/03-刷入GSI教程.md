@@ -344,6 +344,6 @@ adb shell "/debug_ramdisk/su -c id"
 | 用途 | 说明 |
 |---|---|
 | 修 `ro.build.fingerprint` | 刷完 GSI 后指纹仍是原厂 Android 13 的（`meizu/meizu_18X_CN/meizu18X:13/TKQ1.221114.001`），与实际 SDK 36 不符 → **Play Integrity 设备认证失败**，银行/支付类 App 会拒绝运行。用 `resetprop` 或 LSPosed 修正 |
-| 补 NFC | 原厂 vendor 里**只有 32 位的 `libsn100u_fw.so`**，没有 64 位 NFC HAL 与协议栈 → `dumpsys nfc` 报 `Can't find service: nfc`，NFC 不可用。可从原厂 Flyme 包提取后用 Magisk 模块 bind-mount 进 `/vendor` |
+| ~~补 NFC~~ | **不可修复（机型限制）**：魅族 18X 官方规格无 NFC，内核 `CONFIG_NFC` 未开启、`qcom,nq-nci` 无驱动绑定、也无芯片固件 —— 不是「缺模块」能解决的。四条证据见 [`docs/11-系统修补记录.md`](11-系统修补记录.md) §4 |
 | 装 LSPosed | 框架类模块 |
 | 真正的模块盘点 | 有 root 后才能读 `/data/adb/modules` —— 在此之前无法确认机器上是否残留过 Magisk 模块 |

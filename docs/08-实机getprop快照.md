@@ -1,4 +1,4 @@
-# 09 · 实机 getprop 全量快照（PixelOS 16.2 / Android 16）
+# 08 · 实机 getprop 全量快照（PixelOS 16.2 / Android 16）
 
 > 采集时间：2026-12-07　设备：魅族 18X (M2172)　序列号：172QHFZG229VG
 > 采集命令：db shell getprop　共 **747** 条属性
