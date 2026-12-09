@@ -2,6 +2,48 @@
 
 All notable changes to this project are documented here.
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
+## [1.2.0] - 2026-12-09
+
+### Added
+
+- `docs/11-系统修补记录.md` — 刷入 GSI 之后的系统修补全记录（探针 / 证据 / 模块代码 / 回滚）：
+  - **F1** VoLTE / IMS overlay（模块 `mz18x_ims`）
+  - **F2** 状态栏网速恒为 0（模块 `mz18x_bpf`，BTF 与 `ro.bpf.kver_override`）
+  - **F3** 王者荣耀国际服热更新失败（模块 `mz18x_cdn`，CDN 节点 DNAT）
+  - **N1** NFC 不可修复判定 + 四条证据
+- `README.md` / `README_EN.md`：新增「刷完之后的系统修补」速览表，目录树补 `docs/11`
+
+### Changed
+
+- `docs/03` §9.6、`docs/10` §7：NFC 由「可从原厂 Flyme 提包 bind-mount 修复」
+  更正为 **「机型限制，不可修复」**（18X 无 NFC 硬件，内核 `CONFIG_NFC` 未开启、
+  `qcom,nq-nci` 无驱动绑定）
+- 统一 `docs/06`–`docs/10` 的 H1 编号与文件名（此前标题比文件名大 1）
+
+### Fixed
+
+- 状态栏网速恒 0：`ro.bpf.kver_override` 由 `5.10.239` 改为真实的 `4.19.236`，
+  netbpfload 跳过 BTF、改用 legacy maps 段；`mUidCounterSetMap` 由 `Null bpf map` 变为 `OK`
+- 王者荣耀热更新「安装包校验失败 -554762241」：清除损坏缓存，并对游戏 uid 的
+  三个 CDN 网段（80/443）做 DNAT，重定向到健康节点
+- VoLTE overlay 重启丢失：模块 `service.sh` 等待 OverlayManagerService 就绪后带重试应用
+
+### Discovered
+
+- Wi-Fi / TCP / 存储都不是瓶颈：局域网 200 MB 实测 **31–39 MB/s**，
+  外部存储（sdcardfs）写入 **36 MB/s**，`flock` 互斥正常
+- 同一时刻用 PC 下载同一个 CDN 文件，也会卡在 **49152/93038 字节** ——
+  因为 PC 与手机用的是同一个路由器 DNS；公共 DNS 返回的香港节点实测 **180–300 KB/s**
+- Android 解析器**不读 `/etc/hosts`**（bind-mount 后 `ping` 仍走 DNS），
+  固定 CDN 节点只能靠 `iptables DNAT`
+- `static.hok5v5.com` 的证书不在 `43.168.156.74` 上，**不能**把 `43.174.0.0/16` 整段重定向
+
+### Verified
+
+- 冷启动 3 次后 IMS overlay 仍为 `[x] cafims_telephony` / `[ ] telephony.lte`
+- BPF：`netd_shared` 18 maps + 16 progs；`mAppUidStatsMap` 出现真实 per-UID 计数
+- 游戏：下载速率 **0.3–7 KB/s → 1.2–9.7 MB/s**；45 秒 435 MB；通过校验并进入大厅
+
 ## [1.0.4] - 2026-12-07
 
 ### Added

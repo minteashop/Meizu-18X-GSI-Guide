@@ -129,6 +129,24 @@ match    : ✅
 
 ---
 
+## Post-flash system fixes
+
+Some issues after flashing a GSI cannot be fixed by the flashing script itself.
+Each fix ships as an **independently removable Magisk module**; full write-up (Chinese) in
+[`docs/11-系统修补记录.md`](docs/11-系统修补记录.md).
+
+| Fix | Module | Problem | Status |
+|---|---|---|---|
+| VoLTE / IMS overlay | `mz18x_ims` | PHH GSI disables cafims RRO by default and does not persist it | ✅ applied (needs a SIM to verify calls) |
+| Status-bar speed stuck at 0 | `mz18x_bpf` | 4.19 kernel + spoofed `kver` → BTF load fails → no per-UID stats | ✅ fixed & verified |
+| Honor of Kings hot-update fails | `mz18x_cdn` | router DNS picks very slow CDN edges; truncated packs → MD5 check fail | ✅ fixed & game launches |
+| NFC | — | no NFC hardware / kernel subsystem on the 18X | ❌ not fixable |
+
+> All three only touch `/data/adb/modules` and runtime `iptables` — **no partition is modified**.
+> Rollback = delete the module directory + reboot.
+
+---
+
 ## Repository layout
 
 ```
@@ -147,7 +165,8 @@ Meizu-18X-GSI-Guide/
 │   ├── 07-PixelOS验收报告.md         on-device acceptance data (system / unlock / hardware / GMS)
 │   ├── 08-实机getprop快照.md         raw dump of 747 system properties
 │   ├── 09-安装谷歌相机.md            GCam on GSI: compatibility & tuning
-│   └── 10-安装Magisk.md              Magisk root via OTA boot.img + fastbootd
+│   ├── 10-安装Magisk.md              Magisk root via OTA boot.img + fastbootd
+│   └── 11-系统修补记录.md             post-flash fixes: VoLTE / net stats / game CDN / NFC
 ├── scripts/
 │   ├── 00_install-toolchain.cmd/.ps1
 │   ├── 01_check-device.cmd/.ps1
@@ -190,6 +209,7 @@ See [`tools/README.md`](tools/README.md) and [`firmware/README.md`](firmware/REA
 | Administrator required | Driver install and protected-partition writes |
 | Unlock wipes data | Unavoidable |
 | GSI camera / fingerprint may degrade | Generic-kernel HAL compatibility limit |
+| NFC unavailable | The 18X has no NFC hardware and the kernel has no NFC subsystem; see [`docs/11`](docs/11-系统修补记录.md) §4 |
 | Banking apps may refuse to run | Device-integrity / Play certification checks |
 | Warranty voided | Meizu offers no official unlock path |
 | A GSI may fail to boot | Verified with PixelOS 16.2; other variants may mismatch VNDK |

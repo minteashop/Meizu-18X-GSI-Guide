@@ -116,6 +116,9 @@
 > 🔓 **想要 root？** 见 [`docs/10-安装Magisk.md`](docs/10-安装Magisk.md)：
 > 从官方 OTA 抽原厂 `boot.img` → 手机端打 Magisk 补丁 → `adb reboot fastboot` 进 fastbootd 刷入。
 > **无需 TWRP，也无需 bootloader fastboot 的驱动**（`PID_D00D` 在 Windows 上无可用 INF）。
+>
+> 🧩 **拿到 root 之后？** VoLTE overlay、状态栏网速统计、王者荣耀热更新这三项系统修补，
+> 见 [`docs/11-系统修补记录.md`](docs/11-系统修补记录.md)（全部为可卸载 Magisk 模块）。
 
 > 📱 **刷完进不去 adb？** 看 [`docs/06-开启USB调试与连接ADB.md`](docs/06-开启USB调试与连接ADB.md)。
 > 关键点：**开发者选项默认隐藏**，必须先在「关于手机」里连点 **版本号 7 次** 才会出现。
@@ -146,6 +149,24 @@
 
 ---
 
+## 刷完之后的系统修补
+
+刷入 GSI 之后还有几处「不是刷机脚本能解决」的系统级问题。本仓库把每一项都做成了
+**可独立卸载的 Magisk 模块**，完整排查过程与命令见
+**[`docs/11-系统修补记录.md`](docs/11-系统修补记录.md)**。
+
+| 修补 | 模块 | 解决的问题 | 状态 |
+|---|---|---|---|
+| VoLTE / IMS overlay | `mz18x_ims` | PHH GSI 默认禁用 cafims RRO，且重启后丢失 | ✅ 已落地（插卡后验收通话） |
+| 状态栏网速恒 0 | `mz18x_bpf` | 4.19 内核 + `kver_override` 伪装 → BTF 加载失败 → per-UID 统计缺失 | ✅ 已修复并验证 |
+| 王者荣耀热更新失败 | `mz18x_cdn` | 路由器 DNS 指向极慢 CDN 节点，分包截断 → MD5 校验失败 | ✅ 已修复并进入游戏 |
+| NFC | — | 机型无 NFC 硬件 / 内核未编 NFC 子系统 | ❌ 不可修复 |
+
+> 三项修补都只涉及 `/data/adb/modules` 与运行时 `iptables`，**不改分区**；
+> 回滚 = 删除对应模块目录 + 重启。
+
+---
+
 ## 目录结构
 
 ```
@@ -165,7 +186,8 @@ Meizu-18X-GSI-Guide/
 │   ├── 07-PixelOS验收报告.md          ⭐ 实机采集：系统/解锁/硬件/GMS 全量数据
 │   ├── 08-实机getprop快照.md           ⭐ 747 条属性原始存档（可逐条核验）
 │   ├── 09-安装谷歌相机.md              ⭐ GCam 在 GSI 上安装与调优
-│   └── 10-安装Magisk.md                ⭐ Magisk root（OTA 取 boot.img / fastbootd 刷入）
+│   ├── 10-安装Magisk.md                ⭐ Magisk root（OTA 取 boot.img / fastbootd 刷入）
+│   └── 11-系统修补记录.md               ⭐ 刷后修补：VoLTE / 网速统计 / 游戏 CDN / NFC 判定
 ├── scripts/
 │   ├── 00_install-toolchain.cmd/.ps1     安装 platform-tools / QPST / 驱动
 │   ├── 01_check-device.cmd/.ps1          设备体检
@@ -249,6 +271,7 @@ bootloader 会判定 frp 损坏并忽略解锁标志 —— 这正是社区教�
 | **需管理员** | 安装驱动、写入受保护分区需要提权 |
 | **解锁会清空数据** | 不可避免 |
 | **GSI 相机/指纹可能降级** | GSI 与厂商 HAL 的兼容性限制，非刷机脚本问题 |
+| **NFC 不可用** | 魅族 18X 无 NFC 硬件，内核也未编 NFC 子系统；详见 [`docs/11`](docs/11-系统修补记录.md) §4 |
 | **银行类 App 设备认证** | 部分银行 App 会因非官方系统拒绝运行 |
 | **失去保修** | 魅族官方不提供 BL 解锁，第三方解锁不在保修范围 |
 | **不保证刷 GSI 一定成功** | 本方案在 PixelOS 16.2 上实测通过；其他 GSI 变体可能因 VNDK 不匹配失败 |
