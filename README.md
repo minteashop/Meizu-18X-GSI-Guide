@@ -1,4 +1,4 @@
-# Meizu 18X (M2172) — 解锁 BL 并刷入类原生 Android
+# 魅族18X（Meizu 18X / M2172）— 解锁 BL 并刷入类原生 Android（GSI）
 
 > 一套**完全免费、纯本地、可复现**的魅族 18X 解锁 + GSI 刷机方案。
 > 全流程实测通过：官方 Flyme 10.5.0.0A (Android 13) ➜ **PixelOS 16.2 (Android 16)**。
